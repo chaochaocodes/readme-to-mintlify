@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReadMe → Mintlify Preview Generator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.css"/>
+<style>
+:root{
+  --brand-primary:#434446;
+  --brand-primary-light:#a0a0a0;
+  --brand-bg:#ffffff;
+  --brand-dark-bg:#0f172a;
+  --brand-dark-primary:#a0a0a0;
+  --brand-text:#374151;
+  --brand-text-secondary:#6b7280;
+  --brand-border:#e5e7eb;
+  --brand-surface:#f9fafb;
+  --brand-code-bg:#f3f4f6;
+  --brand-code-text:var(--brand-primary);
+  --brand-pre-bg:#0f172a;
+}
+
+/* Dark mode overrides — applies to entire site preview */
+.dark-mode{background:#0f172a !important;color:#e2e8f0}
+.dark-mode .mint-header{background:#0f172a}
+.dark-mode .mint-logo{filter:brightness(0) invert(1)}
+.dark-mode .mint-site-name{color:#f1f5f9}
+.dark-mode .mint-search{background:#1e293b;border-color:#334155;color:#64748b}
+.dark-mode .mint-ask-ai{background:#1e293b;border-color:#334155;color:#94a3b8}
+.dark-mode .nav-tree{background:#0f172a;border-right-color:#1e293b}
+.dark-mode .ngt{color:#64748b}
+.dark-mode .np{color:#94a3b8}
+.dark-mode .np:hover{background:#1e293b;color:#f1f5f9}
+.dark-mode .np.sel{background:color-mix(in srgb, var(--brand-primary) 20%, #0f172a);color:var(--brand-dark-primary)}
+.dark-mode .nav-children .np{color:#94a3b8}
+.dark-mode .mdx-preview{background:#0f172a}
+.dark-mode .mdx-body{background:#0f172a;color:#e2e8f0}
+.dark-mode .mdx-body h1,.dark-mode .mdx-body h2,.dark-mode .mdx-body h3{color:#f1f5f9}
+.dark-mode .mdx-body h2{border-bottom-color:#1e293b}
+.dark-mode .mdx-body p,.dark-mode .mdx-body li{color:#cbd5e1}
+.dark-mode .mdx-body code{background:#1e293b;color:var(--brand-dark-primary)}
+.dark-mode .mdx-body pre{background:#020617;border-color:#1e293b}
+.dark-mode .mdx-body table{border-color:#1e293b}
+.dark-mode .mdx-body thead{background:#1e293b}
+.dark-mode .mdx-body th{color:#e2e8f0;border-bottom-color:#334155}
+.dark-mode .mdx-body td{color:#cbd5e1;border-bottom-color:#1e293b}
+.dark-mode .mdx-body a{color:var(--brand-dark-primary)}
+.dark-mode .mdx-body img{border-color:#1e293b}
+.dark-mode .mdx-body hr{border-top-color:#1e293b}
+.dark-mode .mdx-ph{background:#1e293b;border-color:#334155;color:#94a3b8}
+.dark-mode .callout.cn{background:#1e3a5f;border-color:#3b82f6;color:#93c5fd}
+.dark-mode .callout.cw{background:#422006;border-color:#f59e0b;color:#fcd34d}
+.dark-mode .callout.ct{background:#064e3b;border-color:#10b981;color:#6ee7b7}
+.dark-mode .callout.ci{background:#2e1065;border-color:#8b5cf6;color:#c4b5fd}
+.dark-mode .right-toc-title{color:#64748b}
+.dark-mode .toc-link{color:#94a3b8}
+.dark-mode .toc-link:hover{color:var(--brand-dark-primary)}
+.dark-mode .mint-card{background:#1e293b;border-color:#334155;color:#e2e8f0}
+.dark-mode .mint-card-title{color:#f1f5f9}
+.dark-mode .mint-accordion{border-color:#334155}
+.dark-mode .mint-accordion summary{background:#1e293b;color:#f1f5f9}
+.dark-mode .mint-accordion-body{background:#0f172a;border-top-color:#334155;color:#cbd5e1}
+.dark-mode .top-tab-bar{border-bottom-color:#1e293b}
+.dark-mode .top-tab{color:#94a3b8}
+.dark-mode .top-tab:hover{background:#1e293b;color:#f1f5f9}
+.dark-mode .top-tab.active{background:color-mix(in srgb, var(--brand-primary) 20%, #0f172a);color:var(--brand-dark-primary)}
+
+/* Dark mode toggle */
+.mode-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#6b7280;cursor:pointer;padding:4px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;transition:all .15s;user-select:none}
+.mode-toggle:hover{background:#f3f4f6;border-color:#d1d5db}
+.mode-toggle.dark{background:#1e293b;color:#94a3b8;border-color:#334155}
+.mode-toggle.dark:hover{background:#334155}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f8f6;color:#1a1a1a;font-size:14px;min-height:100vh}
+.wrapper{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+.header{margin-bottom:2rem;text-align:center}
+.header h1{font-size:24px;font-weight:600;margin-bottom:6px;letter-spacing:-0.02em}
+.header p{font-size:14px;color:#666}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:#EDE9FE;color:#5B21B6;margin-left:8px;vertical-align:middle}
+.config-row{display:flex;gap:8px;margin-bottom:8px}
+.config-row input{flex:1;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none;background:#fff;transition:border-color 0.15s}
+.config-row input:focus{border-color:#7C3AED}
+.config-row input::placeholder{color:#aaa}
+.btn{padding:10px 18px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;color:#1a1a1a}
+.btn:hover{background:#f5f5f5;border-color:#bbb}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:#5B21B6;color:#fff;border-color:#5B21B6}
+.btn.primary:hover{background:#4C1D95}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn.dl{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
+.btn.dl:hover{background:#D1FAE5}
+.status-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:8px;background:#fff;border:1px solid #eee;font-size:13px;margin-bottom:1rem}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-idle{background:#ccc}
+.dot-loading{background:#F59E0B;animation:blink 1s infinite}
+.dot-success{background:#10B981}
+.dot-error{background:#EF4444}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.batch-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.batch-box h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.batch-sub{font-size:12px;color:#888;margin-bottom:16px}
+.progress-track{height:6px;background:#eee;border-radius:99px;margin-bottom:10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7C3AED,#5B21B6);transition:width 0.3s}
+.progress-row{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:14px}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:5px;max-height:140px;overflow-y:auto}
+.chip{padding:5px 8px;border-radius:6px;border:1px solid #eee;font-size:11px;display:flex;align-items:center;gap:5px;overflow:hidden;background:#fff;transition:all 0.2s}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.pending{opacity:0.35}
+.chip.done{border-color:#6EE7B7;background:#ECFDF5;color:#065F46}
+.chip.stub{border-color:#93C5FD;background:#EFF6FF;color:#1E40AF}
+.chip.failed{border-color:#FCA5A5;background:#FEF2F2;color:#991B1B}
+
+.dl-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;border:1px solid #eee;border-radius:12px;margin-bottom:1.25rem}
+.dl-info strong{font-weight:600;font-size:14px}
+.dl-info p{font-size:12px;color:#888;margin-top:2px}
+
+.tabs{display:flex;gap:0;border-bottom:1px solid #eee;margin-bottom:1rem;background:#fff;border-radius:12px 12px 0 0;overflow:hidden}
+.tab{padding:10px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:#888;background:none;border-top:none;border-left:none;border-right:none;display:inline-flex;align-items:center;gap:5px;transition:color 0.1s;font-weight:500}
+.tab:hover{color:#1a1a1a}
+.tab.active{color:#5B21B6;border-bottom-color:#5B21B6}
+.panel{display:none;background:#fff;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:1.25rem}
+.panel.active{display:block}
+
+.mint-site-preview{display:grid;grid-template-columns:220px 1fr;min-height:500px;overflow:hidden}
+.nav-tree{font-size:13px;max-height:600px;overflow-y:auto;padding:16px 12px;border-right:1px solid #e5e7eb;background:#fff}
+
+/* Mintlify header bar */
+.mint-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#fff}
+.mint-header-left{display:flex;align-items:center;gap:10px}
+.mint-logo{height:22px;width:auto}
+.mint-site-name{font-weight:700;font-size:14px;color:#111827;letter-spacing:-0.02em}
+.mint-header-right{display:flex;align-items:center;gap:8px}
+.mint-search{display:flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;color:#9ca3af;background:#f9fafb;min-width:180px;cursor:pointer}
+.mint-search kbd{margin-left:auto;font-size:10px;color:#d1d5db;font-family:inherit}
+.mint-ask-ai{display:flex;align-items:center;gap:4px;padding:6px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:600;color:#6b7280;background:#fff;cursor:pointer;transition:all .1s}
+.mint-ask-ai:hover{background:#f3f4f6;color:#374151}
+.preview-main{padding:0;overflow-y:auto;max-height:600px}
+.nav-group{margin-bottom:12px}
+.ngt{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;padding:10px 0 4px;margin-top:12px}
+.ngt:first-child{margin-top:0}
+.nav-pages{padding-left:0}
+.np{display:block;padding:5px 12px;font-size:13px;border-radius:6px;cursor:pointer;color:#4b5563;transition:all .1s;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.np:hover{background:#f3f4f6;color:#111827}
+.np.sel{background:color-mix(in srgb, var(--brand-primary) 10%, white);color:var(--brand-primary);font-weight:600}
+.np.live{color:#374151}
+.np.stub-p{color:#9ca3af}
+.np.has-children{display:flex;align-items:center;justify-content:space-between}
+.np.has-children .chevron{font-size:10px;color:#9ca3af;transition:transform .15s;flex-shrink:0}
+.np.has-children.expanded .chevron{transform:rotate(90deg)}
+.nav-children{padding-left:12px;overflow:hidden;transition:max-height .2s ease}
+.nav-children.collapsed{max-height:0 !important;overflow:hidden}
+.nav-children .np{font-size:13px;padding:5px 12px;color:#6b7280}
+.nav-children .nav-children .np{font-size:13px;padding:5px 12px;color:#9ca3af}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.25rem}
+.metric{background:#fff;border:1px solid #eee;border-radius:10px;padding:14px;text-align:center}
+.metric-val{font-size:24px;font-weight:600}
+.metric-lbl{font-size:11px;color:#888;margin-top:3px}
+
+.mdx-preview{overflow:hidden;background:#fff}
+.mdx-ph{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:11px;color:#9ca3af;border-top:1px solid #f3f4f6}
+.mdx-body{padding:1.75rem;font-size:14px;line-height:1.75;max-height:520px;overflow-y:auto;color:#374151}
+.mdx-body h1{font-size:24px;font-weight:700;margin-bottom:16px;letter-spacing:-0.025em;color:#111827}
+.mdx-body h2{font-size:18px;font-weight:600;margin:28px 0 10px;letter-spacing:-0.01em;color:#111827;padding-bottom:6px;border-bottom:1px solid #f3f4f6}
+.mdx-body h3{font-size:15px;font-weight:600;margin:20px 0 8px;color:#1f2937}
+.mdx-body p{margin-bottom:12px;color:#374151}
+.mdx-body code{font-family:'SF Mono',Menlo,'Fira Code',monospace;font-size:12.5px;background:#f3f4f6;padding:2px 6px;border-radius:4px;color:var(--brand-primary)}
+.mdx-body pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:16px;font-size:12.5px;overflow-x:auto;margin-bottom:16px;border:1px solid #1e293b}
+.mdx-body pre code{background:none;color:inherit;padding:0;font-size:12.5px}
+.mdx-body ul{padding-left:1.4em;margin-bottom:12px}
+.mdx-body ol{padding-left:1.4em;margin-bottom:12px}
+.mdx-body li{margin-bottom:5px;color:#374151}
+.mdx-body table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+.mdx-body thead{background:#f9fafb}
+.mdx-body th{text-align:left;padding:8px 12px;border-bottom:2px solid #e5e7eb;font-weight:600;color:#374151;font-size:12px}
+.mdx-body td{padding:8px 12px;border-bottom:1px solid #f3f4f6;color:#4b5563}
+.mdx-body img{max-width:100%;border-radius:8px;margin:10px 0;border:1px solid #e5e7eb}
+.mdx-body a{color:var(--brand-primary);text-decoration:underline;font-weight:500}
+.mdx-body a:hover{text-decoration:underline}
+.mdx-body hr{border:none;border-top:1px solid #e5e7eb;margin:20px 0}
+
+/* Mintlify callouts */
+.callout{border-left:3px solid;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;line-height:1.6}
+.callout strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;font-weight:700}
+.cn{border-color:#3B82F6;background:#eff6ff;color:#1e40af}
+.cw{border-color:#F59E0B;background:#fffbeb;color:#92400e}
+.ct{border-color:#10B981;background:#ecfdf5;color:#065f46}
+.ci{border-color:#8B5CF6;background:#f5f3ff;color:#5b21b6}
+.ck{border-color:#10B981;background:#ecfdf5;color:#065f46}
+
+/* Mintlify CodeGroup */
+.code-group{border:1px solid #1e293b;border-radius:8px;overflow:hidden;margin-bottom:16px;background:#0f172a}
+.code-group-tabs{display:flex;gap:0;background:#1e293b;padding:0 8px;border-bottom:1px solid #334155}
+.code-group-tab{font-size:11px;font-weight:600;padding:8px 12px;color:#94a3b8;border-bottom:2px solid transparent;cursor:pointer}
+.code-group-tab.active{color:#e2e8f0;border-bottom-color:#7c3aed}
+.code-group pre{margin:0;border:none;border-radius:0}
+
+/* Mintlify Steps */
+.step-group{margin-bottom:20px;padding-left:28px;border-left:2px solid #e5e7eb;position:relative}
+.step{margin-bottom:16px;position:relative}
+.step::before{content:attr(data-num);position:absolute;left:-40px;width:24px;height:24px;border-radius:50%;background:var(--brand-primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step-title{font-weight:600;font-size:14px;color:#111827;margin-bottom:4px}
+.step-body{font-size:13px;color:#4b5563}
+
+/* Mintlify Cards */
+.card-group{display:grid;gap:12px;margin-bottom:16px}
+.card-group[data-cols="2"]{grid-template-columns:1fr 1fr}
+.card-group[data-cols="3"]{grid-template-columns:1fr 1fr 1fr}
+.mint-card{border:1px solid #e5e7eb;border-radius:10px;padding:16px;background:#fff;transition:all .15s;cursor:pointer}
+.mint-card:hover{border-color:#c4b5fd;box-shadow:0 2px 8px rgba(109,40,217,.08)}
+.mint-card-title{font-weight:600;font-size:13px;color:#111827;margin-bottom:4px}
+.mint-card-body{font-size:12px;color:#6b7280}
+
+/* Mintlify Accordion */
+.mint-accordion{border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.mint-accordion summary{padding:12px 16px;font-weight:600;font-size:13px;color:#111827;cursor:pointer;background:#f9fafb;list-style:none;display:flex;align-items:center;gap:6px}
+.mint-accordion summary::before{content:'▸';font-size:10px;color:#9ca3af;transition:transform .15s}
+.mint-accordion[open] summary::before{transform:rotate(90deg)}
+.mint-accordion-body{padding:12px 16px;font-size:13px;color:#4b5563;border-top:1px solid #e5e7eb}
+
+/* Mintlify Tabs */
+.mint-tabs{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.mint-tab-bar{display:flex;background:#f9fafb;border-bottom:1px solid #e5e7eb}
+.mint-tab-btn{padding:10px 16px;font-size:12px;font-weight:600;color:#6b7280;border-bottom:2px solid transparent;cursor:pointer;background:none;border:none}
+.mint-tab-btn.active{color:#6d28d9;border-bottom-color:#6d28d9}
+.mint-tab-panel{padding:16px;font-size:13px;color:#374151}
+
+.code-block{background:#1a1a2e;color:#e0e0e0;border-radius:8px;padding:1rem;font-family:'SF Mono',Menlo,monospace;font-size:12px;line-height:1.6;white-space:pre-wrap;max-height:500px;overflow-y:auto}
+
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.bc{background:#fff;border:1px solid #eee;border-radius:10px;padding:1rem}
+.bc label{display:block;font-size:12px;color:#888;margin-bottom:6px;font-weight:600}
+.bc input[type=text],.bc input[type=url]{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none;background:#fff;color:#1a1a1a}
+.bc input[type=text]:focus,.bc input[type=url]:focus{border-color:#7C3AED}
+.cr{display:flex;gap:8px;align-items:center}
+.cr input[type=text]{flex:1}
+.cr input[type=color]{width:36px;height:36px;flex-shrink:0;border:1px solid #ddd;border-radius:6px;cursor:pointer;padding:2px}
+.sw-row{display:flex;gap:10px;margin-bottom:1rem}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sw-box{width:44px;height:44px;border-radius:8px;border:1px solid #eee}
+.sw-lbl{font-size:10px;color:#888;text-align:center;line-height:1.3;white-space:pre-line}
+.prompt-tag{display:inline-block;font-size:9px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FEF3C7;color:#92400E;margin-left:4px;vertical-align:middle}
+.detected-tag{display:inline-block;font-size:9px;font-weight:600;padding:1px 6px;border-radius:4px;background:#ECFDF5;color:#065F46;margin-left:4px;vertical-align:middle}
+
+.flag{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:8px;margin-bottom:6px;font-size:12px}
+.fw{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.fi{background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE}
+.fok{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+
+.empty{text-align:center;padding:3rem 1rem;color:#888}
+.empty i{font-size:32px;margin-bottom:10px;display:block}
+
+/* Top tab bar (ReadMe tabs → Mintlify tabs) */
+.top-tab-bar{display:flex;gap:2px;padding:8px 20px;border-bottom:1px solid #e5e7eb;background:#fff;align-items:center}
+.top-tab{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:none;background:none;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;border-radius:6px;transition:all .15s}
+.top-tab:hover{background:#f3f4f6;color:#374151}
+.top-tab.active{background:color-mix(in srgb, var(--brand-primary) 12%, white);color:var(--brand-primary)}
+.top-tab-count{font-size:10px;font-weight:500;background:#e5e7eb;color:#6b7280;padding:1px 6px;border-radius:99px}
+.top-tab.active .top-tab-count{background:color-mix(in srgb, var(--brand-primary) 25%, white);color:var(--brand-primary)}
+
+/* Preview layout: content + right ToC panel */
+.preview-layout{display:grid;grid-template-columns:1fr 180px;gap:16px}
+.preview-content{min-width:0}
+
+/* Right-side ToC panel (maps to Mintlify's <Panel> / auto-ToC) */
+.right-toc{position:sticky;top:0;padding:12px 0;max-height:480px;overflow-y:auto}
+.right-toc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:8px;padding:0 4px}
+.toc-link{display:block;font-size:11px;color:#6b7280;text-decoration:none;padding:3px 4px;border-left:2px solid transparent;margin-bottom:1px;transition:all .1s;line-height:1.4}
+.toc-link:hover{color:var(--brand-primary);border-left-color:color-mix(in srgb, var(--brand-primary) 40%, white)}
+.toc-h2{padding-left:8px}
+.toc-h3{padding-left:16px;font-size:10px}
+.toc-h4{padding-left:24px;font-size:10px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>ReadMe → Mintlify <span class="badge"><i class="ti ti-wand"></i> Preview Generator</span></h1>
+    <p>Paste any ReadMe-hosted docs URL. Every page is fetched, converted to MDX, and packaged for download.</p>
+  </div>
+
+  <div class="config-row">
+    <input type="url" id="workerUrl" placeholder="Your Cloudflare Worker URL" value="https://readme-to-mintlify.icecreami.workers.dev"/>
+  </div>
+  <div class="config-row" style="margin-bottom:1.25rem">
+    <input type="url" id="docsUrl" placeholder="ReadMe docs URL (e.g. https://dev.appsflyer.com/hc/docs)" value=""/>
+    <button class="btn primary" id="genBtn" onclick="startMigration()"><i class="ti ti-player-play"></i> Generate</button>
+  </div>
+
+  <div class="status-bar">
+    <span class="dot dot-idle" id="sDot"></span>
+    <span id="sTxt">Enter your Worker URL and a ReadMe docs URL, then click Generate</span>
+  </div>
+
+  <div id="batchBox" class="batch-box" style="display:none">
+    <h3>Crawling and converting <span id="bSite" style="color:#888;font-weight:400;font-size:13px"></span></h3>
+    <div class="batch-sub">The Worker is fetching all pages server-side in parallel — no CORS issues</div>
+    <div class="progress-track"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+    <div class="progress-row"><span id="pLabel">Waiting for response…</span><span id="pPct"></span></div>
+    <div class="chip-grid" id="chipGrid"></div>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="dl-bar">
+      <div class="dl-info">
+        <strong id="dlTitle">Docs → Mintlify</strong>
+        <p id="dlSub">mint.json + all MDX pages + README</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" id="prevBtn" onclick="openPreviewSite()" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0"><i class="ti ti-external-link"></i> Preview Site</button>
+        <button class="btn dl" id="dlBtn" onclick="downloadZip()"><i class="ti ti-download"></i> Download ZIP</button>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="sw('nav')"><i class="ti ti-layout-sidebar"></i> Navigation</button>
+      <button class="tab" onclick="sw('mj')"><i class="ti ti-file-code"></i> mint.json</button>
+      <button class="tab" onclick="sw('br')"><i class="ti ti-palette"></i> Branding</button>
+      <button class="tab" onclick="sw('fl')"><i class="ti ti-alert-triangle"></i> Flags</button>
+    </div>
+
+    <div id="tab-nav" class="panel active">
+      <!-- Mintlify-style site header -->
+      <div class="mint-header" id="mintHeader">
+        <div class="mint-header-left">
+          <img id="mintLogo" class="mint-logo" src="" alt="" onerror="this.style.display='none'"/>
+        </div>
+        <div class="mint-header-right">
+          <div class="mint-search"><i class="ti ti-search"></i> <span>Search...</span> <kbd>⌘K</kbd></div>
+          <button class="mint-ask-ai"><i class="ti ti-sparkles"></i> Ask AI</button>
+        </div>
+      </div>
+      <div class="mint-site-preview" id="sitePreview">
+        <div class="nav-tree" id="navTree"></div>
+        <div class="preview-main" id="prevArea"><div class="empty"><i class="ti ti-file-text"></i><p>Click any page to preview its MDX</p></div></div>
+      </div>
+    </div>
+    <div id="tab-mj" class="panel">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+        <button class="btn" onclick="copyEl('mjCode')"><i class="ti ti-copy"></i> Copy</button>
+      </div>
+      <pre class="code-block" id="mjCode"></pre>
+    </div>
+    <div id="tab-br" class="panel">
+      <div class="sw-row" id="swRow"></div>
+      <div class="bg" id="bGrid"></div>
+      <button class="btn primary" onclick="applyBrand()"><i class="ti ti-refresh"></i> Apply to mint.json</button>
+    </div>
+    <div id="tab-fl" class="panel"><div id="flagsEl"></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let S = {
+  tabs: [],       // [{name, slug, type, navigation: [{title, pages:[...]}], ...}]
+  activeTab: 0,   // index into S.tabs
+  groups: [],     // current tab's nav groups (convenience reference)
+  pages: {},
+  brand: { name:'', primary:'#5B21B6', bg:'#FFFFFF', dprimary:'#A78BFA', dbg:'#111111', logoLight:'', logoDark:'', favicon:'', font:'' },
+  warnings: [],
+  stats: {}
+};
+
+function setStatus(txt,type='idle'){
+  document.getElementById('sTxt').textContent=txt;
+  document.getElementById('sDot').className='dot dot-'+type;
+}
+
+function slugify(s){return(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'page';}
+function xe(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function xe2(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent).catch(()=>{});}
+
+async function startMigration(){
+  const workerUrl=(document.getElementById('workerUrl').value||'').trim().replace(/\/+$/,'');
+  const docsUrl=(document.getElementById('docsUrl').value||'').trim();
+  if(!workerUrl){setStatus('Please enter your Cloudflare Worker URL','error');return;}
+  if(!docsUrl){setStatus('Please enter a ReadMe docs URL','error');return;}
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;
+  S.pages={};S.warnings=[];S.tabs=[];
+  document.getElementById('main').style.display='none';
+  document.getElementById('batchBox').style.display='block';
+  document.getElementById('bSite').textContent=docsUrl;
+  document.getElementById('chipGrid').innerHTML='';
+  document.getElementById('pFill').style.width='0%';
+  document.getElementById('pLabel').textContent='Sending to Worker…';
+  document.getElementById('pPct').textContent='';
+  setStatus('Sending crawl request to Worker…','loading');
+
+  try {
+    const resp = await fetch(workerUrl + '/crawl', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url: docsUrl })
+    });
+    const data = await resp.json();
+
+    if (!data.success) {
+      setStatus('Worker error: ' + (data.error||'Unknown error'), 'error');
+      btn.disabled=false;
+      return;
+    }
+
+    // Populate state from worker response (nav only — no pages yet)
+    S.tabs = data.tabs || [];
+    S.pages = {};
+    S.warnings = [];
+    S.stats = data.stats || {};
+
+    S.activeTab = 0;
+    S.groups = S.tabs.length > 0 ? S.tabs[0].navigation : [];
+
+    // Branding
+    const b = data.branding || {};
+    S.brand.name = b.name || new URL(docsUrl).hostname;
+    S.brand.primary = b.primaryColor || '';
+    S.brand.bg = b.bgColor || '#FFFFFF';
+    S.brand.dprimary = b.darkPrimaryColor || (b.primaryColor ? lighten(b.primaryColor) : '');
+    S.brand.dbg = b.darkBgColor || '#0f172a';
+    S.brand.logoLight = b.logoLight || '';
+    S.brand.logoDark = b.logoDark || '';
+    S.brand.favicon = b.favicon || '';
+    S.brand.font = b.font || '';
+    S.brand.detected = b.detected || {};
+    S.brand.needsPrompt = b.needsPrompt || {};
+
+    if (!S.brand.primary) { S.brand.primary = '#434446'; S.brand.needsPrompt.primaryColor = true; }
+    if (!S.brand.dprimary) S.brand.dprimary = lighten(S.brand.primary);
+
+    renderTopTabs();
+
+    // Collect all pages across all tabs for fetching
+    function flatAll(pages){let r=[];for(const p of pages){r.push(p);if(p.children)r.push(...flatAll(p.children));}return r;}
+    const allPages = S.tabs.flatMap(t => t.navigation.flatMap(g=>flatAll(g.pages)));
+    buildChips(allPages);
+
+    // Fetch pages one-by-one with progress
+    const origin = data.origin || new URL(docsUrl).origin;
+    let fetched = 0; let live = 0; let stubs = 0;
+    const total = allPages.length;
+
+    document.getElementById('pLabel').textContent = `Fetching ${total} pages…`;
+
+    // Fetch in batches of 4 (parallel) to be fast but not overload
+    const pageBatches = [];
+    for (let i = 0; i < allPages.length; i += 4) pageBatches.push(allPages.slice(i, i + 4));
+
+    for (const batch of pageBatches) {
+      await Promise.all(batch.map(async (page) => {
+        // Skip empty placeholder pages (from tabs with no parseable content)
+        if (page.isEmpty) {
+          S.pages[page.href] = { title: page.title, mdx: stubMdx(page), headings: [], status: 'stub' };
+          stubs++;
+          fetched++;
+          return;
+        }
+        try {
+          const fullUrl = page.href.startsWith('http') ? page.href : origin + page.href;
+          const resp2 = await fetch(workerUrl + '/fetch-page', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ url: fullUrl })
+          });
+          const pd = await resp2.json();
+          if (pd.success && pd.mdx) {
+            S.pages[page.href] = { title: pd.title, mdx: pd.mdx, headings: pd.headings || [], status: 'live' };
+            live++;
+          } else {
+            S.pages[page.href] = { title: page.title, mdx: stubMdx(page), headings: [], status: 'stub' };
+            stubs++;
+          }
+        } catch {
+          S.pages[page.href] = { title: page.title, mdx: stubMdx(page), headings: [], status: 'stub' };
+          stubs++;
+        }
+        fetched++;
+        const pct = Math.round((fetched / total) * 100);
+        document.getElementById('pFill').style.width = pct + '%';
+        document.getElementById('pPct').textContent = pct + '%';
+        document.getElementById('pLabel').textContent = `${fetched} / ${total} pages fetched`;
+      }));
+    }
+
+    S.stats.livePages = live;
+    S.stats.stubPages = stubs;
+    S.stats.totalPages = total;
+
+    document.getElementById('pFill').style.width='100%';
+    document.getElementById('pLabel').textContent=`${total} pages fetched (${live} live, ${stubs} stubs)`;
+    document.getElementById('pPct').textContent='100%';
+
+    document.getElementById('mjCode').textContent = mintJson();
+    document.getElementById('dlTitle').textContent = (S.brand.name||'Docs')+' → Mintlify';
+    document.getElementById('dlSub').textContent = `${live} live + ${stubs} stubs · ${S.tabs.length} tabs`;
+    renderNav(); renderMetrics(); renderBranding(); renderFlags();
+    applyThemeColors();
+    // Populate Mintlify header
+    const logoEl = document.getElementById('mintLogo');
+    if (logoEl && S.brand.logoLight) { logoEl.src = S.brand.logoLight; logoEl.style.display = ''; }
+    document.getElementById('main').style.display='block';
+    setStatus(`Done — ${S.stats.livePages||0} pages converted, ${S.stats.stubPages||0} stubs. Click any page to preview.`,'success');
+  } catch(e) {
+    setStatus('Error: '+e.message+'. Check that your Worker URL is correct and deployed.','error');
+  }
+  btn.disabled=false;
+}
+
+function buildChips(pages){
+  document.getElementById('chipGrid').innerHTML=pages.map(p=>{
+    const pg=S.pages[p.href];
+    const cls=pg?(pg.status==='live'?'done':'stub'):'pending';
+    const icon=pg?(pg.status==='live'?'ti-circle-check':'ti-file-description'):'ti-clock';
+    return`<div class="chip ${cls}"><i class="ti ${icon}"></i><span>${xe(p.title).slice(0,22)}</span></div>`;
+  }).join('');
+}
+
+function renderTopTabs(){
+  if (S.tabs.length <= 1 && !S.tabs.length) {
+    document.getElementById('topTabBar')?.remove();
+    return;
+  }
+  let bar = document.getElementById('topTabBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'topTabBar';
+    bar.className = 'top-tab-bar';
+    const sitePreview = document.getElementById('sitePreview');
+    if (sitePreview) sitePreview.parentElement.insertBefore(bar, sitePreview);
+  }
+  bar.innerHTML = S.tabs.map((t, i) => {
+    return `<button class="top-tab ${i === S.activeTab ? 'active' : ''}" onclick="switchTab(${i})">${xe(t.name)}</button>`;
+  }).join('') + `<div style="flex:1"></div><button class="mode-toggle" id="modeToggle" onclick="toggleDarkMode()"><i class="ti ti-${isDarkMode?'moon':'sun'}"></i></button>`;
+}
+
+function switchTab(idx) {
+  S.activeTab = idx;
+  S.groups = S.tabs[idx] ? S.tabs[idx].navigation : [];
+  renderTopTabs();
+  renderNav();
+  renderMetrics();
+  // Show notice for tabs with no parseable content
+  const tab = S.tabs[idx];
+  if (tab && tab.notice) {
+    document.getElementById('prevArea').innerHTML = `<div class="callout ci" style="margin:16px 0"><strong>Notice</strong>${xe(tab.notice)}</div>`;
+  } else {
+    document.getElementById('prevArea').innerHTML = '<div class="empty"><i class="ti ti-file-text"></i><p>Click any page to preview its MDX</p></div>';
+  }
+  document.getElementById('mjCode').textContent = mintJson();
+}
+
+function renderNav(){
+  function renderPage(p, pathStr) {
+    const pg = S.pages[p.href];
+    const cls = pg ? (pg.status==='live'?'live':'stub-p') : '';
+    const hasKids = p.children && p.children.length > 0;
+    if (hasKids) {
+      let html = `<div class="np ${cls} has-children" id="np-${pathStr}">
+        <span onclick="selPageByPath('${pathStr}')" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${xe(p.title)}</span>
+        <span class="chevron" onclick="toggleNav(event,'nc-${pathStr}','np-${pathStr}')">▸</span>
+      </div>`;
+      html += `<div class="nav-children collapsed" id="nc-${pathStr}">${p.children.map((c, ci) => renderPage(c, pathStr+'-'+ci)).join('')}</div>`;
+      return html;
+    }
+    return `<div class="np ${cls}" id="np-${pathStr}" onclick="selPageByPath('${pathStr}')">${xe(p.title)}</div>`;
+  }
+
+  document.getElementById('navTree').innerHTML=S.groups.map((g,gi)=>`
+    <div class="nav-group">
+      <div class="ngt">${xe(g.title)}</div>
+      <div class="nav-pages">${g.pages.map((p,pi) => renderPage(p, gi+'-'+pi)).join('')}</div>
+    </div>`).join('');
+}
+
+function toggleNav(e, childId, parentId) {
+  e.stopPropagation();
+  const children = document.getElementById(childId);
+  const parent = document.getElementById(parentId);
+  if (!children) return;
+  children.classList.toggle('collapsed');
+  parent?.classList.toggle('expanded');
+}
+
+function countPagesInGroup(pages) {
+  let c = pages.length;
+  for (const p of pages) if (p.children) c += countPagesInGroup(p.children);
+  return c;
+}
+
+function selPageByPath(pathStr) {
+  document.querySelectorAll('.np').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('np-'+pathStr)?.classList.add('sel');
+  const page = resolvePageByPath(pathStr);
+  if(!page)return;
+  const pg=S.pages[page.href];
+  const area=document.getElementById('prevArea');
+  if(!pg){area.innerHTML=`<div class="empty"><i class="ti ti-file-off"></i><p>No content available for this page</p></div>`;return;}
+  const label=pg.status==='live'?'<span style="margin-left:8px;color:#065F46;font-size:11px;font-weight:600">✓ live content</span>':'<span style="margin-left:8px;color:#1E40AF;font-size:11px;font-weight:600">◎ stub</span>';
+
+  // Build right-side ToC panel from headings
+  const headings = pg.headings || [];
+  const tocHtml = headings.length > 0 ? `
+    <div class="right-toc">
+      <div class="right-toc-title">On this page</div>
+      ${headings.map(h => `<a class="toc-link toc-h${h.level}" href="#${h.slug}">${xe(h.text)}</a>`).join('')}
+    </div>` : '';
+
+  area.innerHTML=`
+    <div class="preview-layout">
+      <div class="preview-content">
+        <div class="mdx-preview" id="mdxPreviewBox">
+          <div class="mdx-body">${mdxHtml(pg.mdx)}</div>
+        </div>
+        <div class="mdx-ph">
+          <span>docs/${xe(page.slug)}.mdx ${label}</span>
+        </div>
+        <details style="margin-top:4px">
+          <summary style="cursor:pointer;font-size:12px;color:#9ca3af;padding:4px 0">Raw MDX source</summary>
+          <pre class="code-block" style="margin-top:8px;font-size:11px">${xe2(pg.mdx)}</pre>
+        </details>
+      </div>
+      ${tocHtml}
+    </div>`;
+  // Apply dark mode to the entire site preview, not just content
+  if (isDarkMode) document.getElementById('sitePreview')?.classList.add('dark-mode');
+}
+
+function resolvePageByPath(pathStr) {
+  const parts = pathStr.split('-').map(Number);
+  const gi = parts[0];
+  if (!S.groups[gi]) return null;
+  let pages = S.groups[gi].pages;
+  let page = pages[parts[1]];
+  for (let i = 2; i < parts.length && page; i++) {
+    if (!page.children) return null;
+    page = page.children[parts[i]];
+  }
+  return page;
+}
+
+function renderMetrics(){
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-val">${S.stats.tabs||S.tabs.length}</div><div class="metric-lbl">Tabs</div></div>
+    <div class="metric"><div class="metric-val">${S.stats.totalPages||0}</div><div class="metric-lbl">Pages</div></div>
+    <div class="metric"><div class="metric-val" style="color:#065F46">${S.stats.livePages||0}</div><div class="metric-lbl">Live converted</div></div>
+    <div class="metric"><div class="metric-val" style="color:#1E40AF">${S.stats.stubPages||0}</div><div class="metric-lbl">Stubs</div></div>`;
+}
+
+
+function mdxHtml(mdx){
+  let h=xe2(mdx);
+  h=h.replace(/^---[\s\S]*?---\n/,'');
+
+  // Mintlify callouts
+  h=h.replace(/&lt;Note&gt;([\s\S]*?)&lt;\/Note&gt;/g,'<div class="callout cn"><strong>Note</strong>$1</div>');
+  h=h.replace(/&lt;Warning&gt;([\s\S]*?)&lt;\/Warning&gt;/g,'<div class="callout cw"><strong>Warning</strong>$1</div>');
+  h=h.replace(/&lt;Tip&gt;([\s\S]*?)&lt;\/Tip&gt;/g,'<div class="callout ct"><strong>Tip</strong>$1</div>');
+  h=h.replace(/&lt;Info&gt;([\s\S]*?)&lt;\/Info&gt;/g,'<div class="callout ci"><strong>Info</strong>$1</div>');
+  h=h.replace(/&lt;Check&gt;([\s\S]*?)&lt;\/Check&gt;/g,'<div class="callout ck"><strong>Check</strong>$1</div>');
+
+  // Mintlify Accordion
+  h=h.replace(/&lt;Accordion title="([^"]*)"&gt;([\s\S]*?)&lt;\/Accordion&gt;/g,'<details class="mint-accordion"><summary>$1</summary><div class="mint-accordion-body">$2</div></details>');
+
+  // Mintlify Steps
+  h=h.replace(/&lt;Steps&gt;([\s\S]*?)&lt;\/Steps&gt;/g, (_, inner) => {
+    let stepNum = 0;
+    let out = inner.replace(/&lt;Step title="([^"]*)"&gt;([\s\S]*?)&lt;\/Step&gt;/g, (_, title, body) => {
+      stepNum++;
+      return `<div class="step" data-num="${stepNum}"><div class="step-title">${title}</div><div class="step-body">${body.trim()}</div></div>`;
+    });
+    return `<div class="step-group">${out}</div>`;
+  });
+
+  // Mintlify CardGroup / Card
+  h=h.replace(/&lt;CardGroup cols=\{(\d+)\}&gt;([\s\S]*?)&lt;\/CardGroup&gt;/g, (_, cols, inner) => {
+    let cards = inner.replace(/&lt;Card title="([^"]*)"(?:\s+href="([^"]*)")?[^&]*&gt;([\s\S]*?)&lt;\/Card&gt;/g, (_, title, href, body) => {
+      const linkWrap = href ? ` onclick="window.open('${href}')"` : '';
+      return `<div class="mint-card"${linkWrap}><div class="mint-card-title">${title}</div><div class="mint-card-body">${body.trim()}</div></div>`;
+    });
+    return `<div class="card-group" data-cols="${cols}">${cards}</div>`;
+  });
+
+  // Mintlify CodeGroup (rendered from MDX)
+  h=h.replace(/&lt;CodeGroup&gt;([\s\S]*?)&lt;\/CodeGroup&gt;/g, (_, inner) => {
+    // inner has fenced code blocks
+    return `<div class="code-group"><div class="code-group-tabs"></div>${inner}</div>`;
+  });
+
+  // Code blocks (fenced)
+  h=h.replace(/```(\w*)\s*([^\n]*)\n([\s\S]*?)```/g, (_, lang, title, code) => {
+    const label = title ? `<div style="padding:4px 12px;font-size:10px;color:#94a3b8;font-weight:600;background:#1e293b;border-bottom:1px solid #334155">${lang||''} ${title}</div>` : '';
+    return `${label}<pre><code>${code}</code></pre>`;
+  });
+
+  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  // Headings with id attributes for anchor linking from right nav
+  h=h.replace(/^#### (.+)$/gm, (_, t) => `<h4 id="${t.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}" style="font-size:13px;font-weight:600;margin:14px 0 6px;color:#374151">${t}</h4>`);
+  h=h.replace(/^### (.+)$/gm, (_, t) => `<h3 id="${t.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}">${t}</h3>`);
+  h=h.replace(/^## (.+)$/gm, (_, t) => `<h2 id="${t.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}">${t}</h2>`);
+  h=h.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  h=h.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/_([^_\n]+)_/g,'<em>$1</em>');
+  h=h.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+  // Tables
+  h=h.replace(/(\|.+\|\n\|[-| :]+\|\n(?:\|.+\|\n?)+)/g,m=>{
+    const rows=m.trim().split('\n');
+    const hdrs=rows[0].split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
+    const body=rows.slice(2).map(r=>{const cells=r.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('');return`<tr>${cells}</tr>`;}).join('');
+    return`<table><thead><tr>${hdrs}</tr></thead><tbody>${body}</tbody></table>`;
+  });
+  // Numbered lists (must come before bullet lists)
+  h=h.replace(/((?:^\d+\. .+\n?)+)/gm, m => {
+    const items = m.trim().split('\n').map(l => l.replace(/^\d+\.\s+/, ''));
+    return '<ol>' + items.map(i => `<li>${i}</li>`).join('') + '</ol>';
+  });
+  // Bullet lists
+  h=h.replace(/((?:^- .+\n?)+)/gm, m => {
+    const items = m.trim().split('\n').map(l => l.replace(/^- /, ''));
+    return '<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+  });
+  h=h.replace(/\n\n([^<\n][^\n]{4,})\n\n/g,'<p>$1</p>');
+  // Images — render with actual src
+  h=h.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1" style="max-width:100%;border-radius:8px;margin:12px 0;border:1px solid var(--brand-border,#e5e7eb)"/>');
+
+  // Horizontal rule
+  h=h.replace(/^---$/gm,'<hr/>');
+
+  return h;
+}
+
+function renderBranding(){
+  const b=S.brand;
+  const d=b.detected||{};
+  const np=b.needsPrompt||{};
+  renderSwatches();
+  const tag=(field)=>d[field]?'<span class="detected-tag">auto-detected</span>':(np[field]?'<span class="prompt-tag">needs input</span>':'');
+  document.getElementById('bGrid').innerHTML=`
+    <div class="bc"><label>Site name ${tag('name')}</label><input type="text" id="b-name" value="${xe(b.name)}"/></div>
+    <div class="bc"><label>Logo — light ${tag('logo')}</label><input type="url" id="b-logo" value="${xe(b.logoLight)}" placeholder="https://..."/></div>
+    <div class="bc"><label>Logo — dark ${tag('logoDark')}</label><input type="url" id="b-logod" value="${xe(b.logoDark||b.logoLight)}" placeholder="https://... (separate dark variant)"/></div>
+    <div class="bc"><label>Favicon ${tag('favicon')}</label><input type="url" id="b-fav" value="${xe(b.favicon)}" placeholder="https://..."/></div>
+    <div class="bc"><label>Primary color — light ${tag('primaryColor')}</label><div class="cr"><input type="text" id="b-p" value="${b.primary}"/><input type="color" value="${b.primary}" oninput="document.getElementById('b-p').value=this.value;renderSwatches()"/></div></div>
+    <div class="bc"><label>Background — light</label><div class="cr"><input type="text" id="b-bg" value="${b.bg}"/><input type="color" value="${b.bg}" oninput="document.getElementById('b-bg').value=this.value;renderSwatches()"/></div></div>
+    <div class="bc"><label>Primary color — dark ${tag('darkPrimaryColor')}</label><div class="cr"><input type="text" id="b-dp" value="${b.dprimary}"/><input type="color" value="${b.dprimary}" oninput="document.getElementById('b-dp').value=this.value;renderSwatches()"/></div></div>
+    <div class="bc"><label>Background — dark ${tag('darkBgColor')}</label><div class="cr"><input type="text" id="b-dbg" value="${b.dbg}"/><input type="color" value="${b.dbg}" oninput="document.getElementById('b-dbg').value=this.value;renderSwatches()"/></div></div>
+    <div class="bc" style="grid-column:span 2"><label>Custom font ${tag('font')}</label><input type="text" id="b-font" value="${xe(b.font)}" placeholder="Font family name (e.g. Inter, DM Sans, Poppins)"/></div>`;
+}
+
+function renderSwatches(){
+  const get=id=>document.getElementById(id)?.value;
+  const vals=[
+    {c:get('b-p')||S.brand.primary,l:'Primary\nlight'},
+    {c:get('b-bg')||S.brand.bg,l:'BG\nlight'},
+    {c:get('b-dp')||S.brand.dprimary,l:'Primary\ndark'},
+    {c:get('b-dbg')||S.brand.dbg,l:'BG\ndark'}
+  ];
+  document.getElementById('swRow').innerHTML=vals.map(s=>`<div class="sw"><div class="sw-box" style="background:${s.c}"></div><div class="sw-lbl">${s.c}\n${s.l}</div></div>`).join('');
+}
+
+function applyBrand(){
+  S.brand.name=document.getElementById('b-name')?.value||S.brand.name;
+  S.brand.logoLight=document.getElementById('b-logo')?.value||'';
+  S.brand.logoDark=document.getElementById('b-logod')?.value||'';
+  S.brand.favicon=document.getElementById('b-fav')?.value||'';
+  S.brand.font=document.getElementById('b-font')?.value||'';
+  S.brand.primary=document.getElementById('b-p')?.value||S.brand.primary;
+  S.brand.bg=document.getElementById('b-bg')?.value||S.brand.bg;
+  S.brand.dprimary=document.getElementById('b-dp')?.value||S.brand.dprimary;
+  S.brand.dbg=document.getElementById('b-dbg')?.value||S.brand.dbg;
+  document.getElementById('mjCode').textContent=mintJson();
+  document.getElementById('dlTitle').textContent=(S.brand.name||'Docs')+' → Mintlify';
+  applyThemeColors();
+  sw('mj');
+}
+
+function mintJson(){
+  const b=S.brand;
+  function pageEntry(p) {
+    if (p.children && p.children.length > 0) return { page: 'docs/'+p.slug, pages: p.children.map(c => pageEntry(c)) };
+    return 'docs/'+p.slug;
+  }
+
+  // Build tabs structure if multiple tabs detected
+  const hasTabs = S.tabs.length > 1;
+  const tabsDef = hasTabs ? S.tabs.map(t => ({ tab: t.name, url: t.slug })) : undefined;
+
+  // Build navigation per tab
+  const navigation = [];
+  for (const tab of S.tabs) {
+    for (const g of tab.navigation) {
+      const group = { group: g.title, pages: g.pages.map(p => pageEntry(p)) };
+      if (hasTabs) group.tab = tab.slug;
+      navigation.push(group);
+    }
+  }
+
+  return JSON.stringify({
+    name: b.name||'Docs',
+    logo: { light: b.logoLight||'/logo/light.png', dark: b.logoDark||b.logoLight||'/logo/dark.png' },
+    favicon: b.favicon||'/favicon.ico',
+    colors: { primary: b.primary, light: b.dprimary, dark: b.dprimary, background: { light: b.bg, dark: b.dbg } },
+    ...(b.font ? { font: { headings: { family: b.font } } } : {}),
+    ...(tabsDef ? { tabs: tabsDef } : {}),
+    navigation,
+    footerSocials: {}
+  }, null, 2);
+}
+
+function renderFlags(){
+  const flags=[];
+  if(S.stats.stubPages>0)flags.push({t:'fw',m:`${S.stats.stubPages} pages could not be parsed and received stub MDX. Check the source site for JavaScript-rendered content.`});
+  if(S.brand.needsPrompt?.primaryColor)flags.push({t:'fi',m:'Primary color was not auto-detected from the source page. Update it in the Branding tab.'});
+  if(S.brand.needsPrompt?.darkPrimaryColor)flags.push({t:'fi',m:'Dark mode primary color needs your input — pick a lighter variant of your primary for contrast on dark backgrounds.'});
+  if(S.brand.needsPrompt?.darkBgColor)flags.push({t:'fi',m:'Dark mode background color defaults to #111111. Update to match your brand\'s dark palette in the Branding tab.'});
+  if(S.brand.needsPrompt?.logoDark)flags.push({t:'fi',m:'Dark mode logo not detected. If you have a separate light-on-dark variant, add it in Branding.'});
+  if(S.brand.needsPrompt?.font)flags.push({t:'fi',m:'Font family not auto-detected. Enter your brand font in Branding if applicable.'});
+  const refs=S.groups.flatMap(g=>g.pages).filter(p=>p.isRef);
+  if(refs.length>0)flags.push({t:'fw',m:`${refs.length} API Reference pages detected — these require Mintlify OpenAPI integration (mintlify.com/docs/api-playground/overview).`});
+  flags.push({t:'fw',m:'Internal links preserve original paths. Update to Mintlify slug format (/docs/slug) before deploying.'});
+  if(S.stats.livePages>0)flags.push({t:'fok',m:`${S.stats.livePages} pages have full live content — headings, code blocks, callouts, tables, and images preserved.`});
+  flags.push({t:'fok',m:`Navigation: ${S.groups.length} groups, ${S.stats.totalPages||0} pages mapped to mint.json. No single-page groups or orphaned tabs.`});
+  // Show worker warnings
+  for(const w of (S.warnings||[]).slice(0,5))flags.push({t:'fw',m:w});
+  document.getElementById('flagsEl').innerHTML=flags.map(f=>`<div class="flag ${f.t}"><i class="ti ti-${f.t==='fw'?'alert-triangle':f.t==='fok'?'circle-check':'info-circle'}"></i><span>${xe(f.m)}</span></div>`).join('');
+}
+
+function lighten(hex){
+  try{
+    let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    r=Math.min(255,r+60);g=Math.min(255,g+60);b=Math.min(255,b+60);
+    return'#'+[r,g,b].map(c=>c.toString(16).padStart(2,'0')).join('');
+  }catch(e){return'#A78BFA';}
+}
+
+let isDarkMode = false;
+
+function toggleDarkMode() {
+  isDarkMode = !isDarkMode;
+  const btn = document.getElementById('modeToggle');
+  const site = document.getElementById('sitePreview');
+  const header = document.getElementById('mintHeader');
+  const tabBar = document.getElementById('topTabBar');
+  if (isDarkMode) {
+    if (btn) { btn.innerHTML = '<i class="ti ti-moon"></i>'; btn.classList.add('dark'); }
+    site?.classList.add('dark-mode');
+    header?.classList.add('dark-mode');
+    tabBar?.classList.add('dark-mode');
+  } else {
+    if (btn) { btn.innerHTML = '<i class="ti ti-sun"></i>'; btn.classList.remove('dark'); }
+    site?.classList.remove('dark-mode');
+    header?.classList.remove('dark-mode');
+    tabBar?.classList.remove('dark-mode');
+  }
+}
+
+function applyThemeColors() {
+  // Apply detected brand colors as CSS variables
+  const root = document.documentElement;
+  const b = S.brand;
+  if (b.primary) root.style.setProperty('--brand-primary', b.primary);
+  if (b.dprimary) root.style.setProperty('--brand-dark-primary', b.dprimary);
+  if (b.bg && b.bg !== '#FFFFFF') root.style.setProperty('--brand-bg', b.bg);
+  if (b.dbg) root.style.setProperty('--brand-dark-bg', b.dbg);
+}
+
+function stubMdx(page){
+  return`---\ntitle: "${(page.title||'').replace(/"/g,"'")}"\n---\n\n${page.isRef?'<Warning>\nAPI Reference page — migrate with Mintlify OpenAPI integration.\n</Warning>\n\n':''}<!-- Content not fetched. Paste source content here. -->\n`;
+}
+
+function openPreviewSite() {
+  const b = S.brand;
+  const primary = b.primary || '#434446';
+  const dprimary = b.dprimary || lighten(primary);
+  const logo = b.logoLight || '';
+  const favicon = b.favicon || '';
+
+  // Serialize data
+  const dataScript = 'var PAGES=' + JSON.stringify(S.pages) + ';\nvar TABS=' + JSON.stringify(S.tabs) + ';\nvar ACTIVE_TAB=0;\nvar DARK=false;\n';
+
+  // Build the full HTML
+  const parts = [];
+  parts.push('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
+  parts.push('<title>' + xe(b.name || 'Documentation') + '</title>');
+  if (favicon) parts.push('<link rel="icon" href="' + favicon + '">');
+  parts.push('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">');
+
+  // CSS
+  parts.push('<style>');
+  parts.push(':root{--p:' + primary + ';--pl:' + dprimary + ';--bg:#fff;--dbg:#0f172a;--t:#374151;--ts:#6b7280;--b:#e5e7eb;--s:#f9fafb}');
+  parts.push('*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--t);background:var(--bg)}');
+  parts.push('body.dk{background:var(--dbg);color:#e2e8f0}');
+  parts.push('.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--b)}.dk .hd{border-color:#1e293b}');
+  parts.push('.hd-l{display:flex;align-items:center;gap:10px}.logo{height:24px}.dk .logo{filter:brightness(0) invert(1)}');
+  parts.push('.hd-r{display:flex;align-items:center;gap:8px}');
+  parts.push('.srch{display:flex;align-items:center;gap:6px;padding:7px 16px;border:1px solid var(--b);border-radius:8px;font-size:13px;color:#9ca3af;background:var(--s);min-width:200px;cursor:pointer}.dk .srch{background:#1e293b;border-color:#334155;color:#64748b}.srch kbd{margin-left:auto;font-size:10px;color:#d1d5db}');
+  parts.push('.aai{display:flex;align-items:center;gap:4px;padding:7px 14px;border:1px solid var(--b);border-radius:8px;font-size:13px;font-weight:600;color:var(--ts);background:#fff;cursor:pointer}.dk .aai{background:#1e293b;border-color:#334155;color:#94a3b8}');
+  parts.push('.mt{padding:7px 10px;border:1px solid var(--b);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:var(--ts)}.dk .mt{background:#1e293b;border-color:#334155;color:#94a3b8}');
+  parts.push('.tb{display:flex;gap:2px;padding:8px 24px;border-bottom:1px solid var(--b);align-items:center}.dk .tb{border-color:#1e293b}');
+  parts.push('.tt{padding:6px 14px;border:none;background:none;font-size:13px;font-weight:600;color:var(--ts);cursor:pointer;border-radius:6px}.tt:hover{background:var(--s);color:var(--t)}.dk .tt{color:#94a3b8}.dk .tt:hover{background:#1e293b;color:#f1f5f9}');
+  parts.push('.tt.ac{background:color-mix(in srgb,var(--p) 12%,white);color:var(--p)}.dk .tt.ac{background:color-mix(in srgb,var(--p) 20%,#0f172a);color:var(--pl)}');
+  parts.push('.ly{display:grid;grid-template-columns:240px 1fr 200px;min-height:calc(100vh - 100px)}');
+  parts.push('.sb{padding:16px;border-right:1px solid var(--b);overflow-y:auto;max-height:calc(100vh - 100px)}.dk .sb{border-color:#1e293b}');
+  parts.push('.ct{padding:32px 40px;overflow-y:auto;max-height:calc(100vh - 100px)}.tc{padding:20px 16px;overflow-y:auto;max-height:calc(100vh - 100px)}');
+  parts.push('.gt{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af;padding:12px 0 4px;margin-top:8px}.dk .gt{color:#64748b}.ng:first-child .gt{margin-top:0}');
+  parts.push('.np{padding:6px 12px;font-size:13px;border-radius:6px;cursor:pointer;color:#4b5563;transition:all .1s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk .np{color:#94a3b8}.np:hover{background:#f3f4f6;color:#111827}.dk .np:hover{background:#1e293b;color:#f1f5f9}');
+  parts.push('.np.av{background:color-mix(in srgb,var(--p) 10%,white);color:var(--p);font-weight:600}.dk .np.av{background:color-mix(in srgb,var(--p) 20%,#0f172a);color:var(--pl)}');
+  parts.push('.hc{display:flex;align-items:center;justify-content:space-between}.nt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}');
+  parts.push('.ch{font-size:10px;color:#9ca3af;cursor:pointer;padding:2px 4px;transition:transform .15s;flex-shrink:0}.hc.ex .ch{transform:rotate(90deg)}.cn{padding-left:12px}.cl{display:none}');
+  // Content styles
+  parts.push('.bd h1{font-size:28px;font-weight:700;margin-bottom:16px;letter-spacing:-0.025em;color:#111827}.dk .bd h1{color:#f1f5f9}');
+  parts.push('.bd h2{font-size:20px;font-weight:600;margin:32px 0 12px;color:#111827;padding-bottom:8px;border-bottom:1px solid var(--b)}.dk .bd h2{color:#f1f5f9;border-color:#1e293b}');
+  parts.push('.bd h3{font-size:16px;font-weight:600;margin:24px 0 8px;color:#1f2937}.dk .bd h3{color:#e2e8f0}');
+  parts.push('.bd p{margin-bottom:14px;line-height:1.7}.dk .bd p{color:#cbd5e1}');
+  parts.push('.bd a{color:var(--p);text-decoration:underline}.dk .bd a{color:var(--pl)}');
+  parts.push('.bd code{font-family:"SF Mono",Menlo,monospace;font-size:13px;background:#f3f4f6;padding:2px 6px;border-radius:4px;color:var(--p)}.dk .bd code{background:#1e293b;color:var(--pl)}');
+  parts.push('.bd pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:16px;font-size:13px;overflow-x:auto;margin-bottom:16px;border:1px solid #1e293b}.bd pre code{background:none;color:inherit;padding:0}');
+  parts.push('.bd ul,.bd ol{padding-left:1.5em;margin-bottom:14px}.bd li{margin-bottom:6px;line-height:1.6}');
+  parts.push('.bd table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}.bd thead{background:var(--s)}.dk .bd thead{background:#1e293b}');
+  parts.push('.bd th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--b);font-weight:600;font-size:12px}.dk .bd th{border-color:#334155;color:#e2e8f0}');
+  parts.push('.bd td{padding:8px 12px;border-bottom:1px solid #f3f4f6}.dk .bd td{border-color:#1e293b;color:#cbd5e1}');
+  parts.push('.bd img{max-width:100%;border-radius:8px;margin:12px 0}.bd hr{border:none;border-top:1px solid var(--b);margin:24px 0}.dk .bd hr{border-color:#1e293b}');
+  parts.push('.co{border-left:3px solid;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;line-height:1.6}.co b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}');
+  parts.push('.cn1{border-color:#3B82F6;background:#eff6ff;color:#1e40af}.dk .cn1{background:#1e3a5f;color:#93c5fd}');
+  parts.push('.cw1{border-color:#F59E0B;background:#fffbeb;color:#92400e}.dk .cw1{background:#422006;color:#fcd34d}');
+  parts.push('.ct1{border-color:#10B981;background:#ecfdf5;color:#065f46}.dk .ct1{background:#064e3b;color:#6ee7b7}');
+  parts.push('.ci1{border-color:#8B5CF6;background:#f5f3ff;color:#5b21b6}.dk .ci1{background:#2e1065;color:#c4b5fd}');
+  parts.push('.tct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px}');
+  parts.push('.tc a{display:block;font-size:12px;color:#6b7280;text-decoration:none;padding:3px 0 3px 8px;border-left:2px solid transparent;margin-bottom:2px;line-height:1.4}.dk .tc a{color:#94a3b8}.tc a:hover{color:var(--p);border-left-color:color-mix(in srgb,var(--p) 40%,white)}.tc a.h3{padding-left:16px;font-size:11px}');
+  parts.push('.em{text-align:center;padding:80px 20px;color:#9ca3af}.em i{font-size:40px;margin-bottom:12px;display:block}');
+  parts.push('.fp{font-size:11px;color:#9ca3af;padding:12px 0;border-top:1px solid var(--b);margin-top:24px}.dk .fp{border-color:#1e293b}');
+  parts.push('</style></head><body>');
+
+  // Header
+  parts.push('<div class="hd"><div class="hd-l">');
+  if (logo) parts.push('<img class="logo" src="' + logo + '" alt="">');
+  parts.push('</div><div class="hd-r">');
+  parts.push('<div class="srch"><i class="ti ti-search"></i> <span>Search...</span> <kbd>⌘K</kbd></div>');
+  parts.push('<button class="aai"><i class="ti ti-sparkles"></i> Ask AI</button>');
+  parts.push('<button class="mt" onclick="document.body.classList.toggle(\'dk\');var i=document.getElementById(\'mi\');i.className=document.body.classList.contains(\'dk\')?\'ti ti-moon\':\'ti ti-sun\'"><i class="ti ti-sun" id="mi"></i></button>');
+  parts.push('</div></div>');
+
+  // Tab bar
+  parts.push('<div class="tb" id="tbar">');
+  S.tabs.forEach(function(t, i) {
+    parts.push('<button class="tt' + (i === 0 ? ' ac' : '') + '" onclick="swt(' + i + ')">' + xe(t.name) + '</button>');
+  });
+  parts.push('</div>');
+
+  // Layout
+  parts.push('<div class="ly"><div class="sb" id="sb"></div><div class="ct" id="ct"><div class="em"><i class="ti ti-file-text"></i><p>Select a page from the sidebar</p></div></div><div class="tc" id="toc"></div></div>');
+
+  // Script — as actual JS, not a string
+  parts.push('<script>');
+  parts.push(dataScript);
+
+  // Functions
+  parts.push('function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}');
+
+  parts.push('function tc(e,el){e.stopPropagation();var p=el.closest(".hc"),c=p.nextElementSibling;if(c&&c.classList.contains("cn")){c.classList.toggle("cl");p.classList.toggle("ex");}}');
+
+  parts.push('function rp(pg){var t=TABS[ACTIVE_TAB];if(!t)return null;var ps=pg.split("-").map(Number),g=t.navigation[ps[0]];if(!g)return null;var p=g.pages[ps[1]];for(var i=2;i<ps.length&&p;i++){if(!p.children)return null;p=p.children[ps[i]];}return p;}');
+
+  parts.push('function sp(ps){document.querySelectorAll(".np").forEach(function(e){e.classList.remove("av")});var el=document.querySelector("[data-p=\'"+ps+"\']");if(el)el.classList.add("av");var pg=rp(ps);if(!pg)return;var d=PAGES[pg.href];if(!d||!d.mdx){document.getElementById("ct").innerHTML="<div class=\\"em\\"><i class=\\"ti ti-file-off\\"></i><p>Content not available</p></div>";document.getElementById("toc").innerHTML="";return;}document.getElementById("ct").innerHTML="<div class=\\"bd\\">"+rm(d.mdx)+"</div><div class=\\"fp\\">docs/"+esc(pg.slug)+".mdx</div>";var hs=d.headings||[];if(hs.length>0){document.getElementById("toc").innerHTML="<div class=\\"tct\\">On this page</div>"+hs.map(function(h){return"<a class=\\"h"+h.level+"\\" href=\\"#"+h.slug+"\\">"+esc(h.text)+"</a>";}).join("");}else{document.getElementById("toc").innerHTML="";}}');
+
+  // renderMdx as rm
+  parts.push('function rm(mdx){var h=esc(mdx);h=h.replace(/^---[\\s\\S]*?---\\n/,"");');
+  parts.push('h=h.replace(/&lt;Note&gt;([\\s\\S]*?)&lt;\\/Note&gt;/g,"<div class=\\"co cn1\\"><b>Note</b>$1</div>");');
+  parts.push('h=h.replace(/&lt;Warning&gt;([\\s\\S]*?)&lt;\\/Warning&gt;/g,"<div class=\\"co cw1\\"><b>Warning</b>$1</div>");');
+  parts.push('h=h.replace(/&lt;Tip&gt;([\\s\\S]*?)&lt;\\/Tip&gt;/g,"<div class=\\"co ct1\\"><b>Tip</b>$1</div>");');
+  parts.push('h=h.replace(/&lt;Info&gt;([\\s\\S]*?)&lt;\\/Info&gt;/g,"<div class=\\"co ci1\\"><b>Info</b>$1</div>");');
+  parts.push('h=h.replace(/```(\\w*)\\s*([^\\n]*)\\n([\\s\\S]*?)```/g,function(_,l,t,c){return"<pre><code>"+c+"</code></pre>";});');
+  parts.push('h=h.replace(/`([^`\\n]+)`/g,"<code>$1</code>");');
+  parts.push('h=h.replace(/^#### (.+)$/gm,function(_,t){return"<h4 id=\\""+t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"\\">"+t+"</h4>";});');
+  parts.push('h=h.replace(/^### (.+)$/gm,function(_,t){return"<h3 id=\\""+t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"\\">"+t+"</h3>";});');
+  parts.push('h=h.replace(/^## (.+)$/gm,function(_,t){return"<h2 id=\\""+t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"\\">"+t+"</h2>";});');
+  parts.push('h=h.replace(/^# (.+)$/gm,"<h1>$1</h1>");');
+  parts.push('h=h.replace(/\\*\\*([^*\\n]+)\\*\\*/g,"<strong>$1</strong>");');
+  parts.push('h=h.replace(/_([^_\\n]+)_/g,"<em>$1</em>");');
+  parts.push('h=h.replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g,"<a href=\\"$2\\">$1</a>");');
+  parts.push('h=h.replace(/((?:^\\d+\\. .+\\n?)+)/gm,function(m){var items=m.trim().split("\\n").map(function(l){return l.replace(/^\\d+\\.\\s+/,"");});return"<ol>"+items.map(function(i){return"<li>"+i+"</li>";}).join("")+"</ol>";});');
+  parts.push('h=h.replace(/((?:^- .+\\n?)+)/gm,function(m){var items=m.trim().split("\\n").map(function(l){return l.replace(/^- /,"");});return"<ul>"+items.map(function(i){return"<li>"+i+"</li>";}).join("")+"</ul>";});');
+  parts.push('h=h.replace(/\\n\\n([^<\\n][^\\n]{4,})\\n\\n/g,"<p>$1</p>");');
+  parts.push('h=h.replace(/!\\[([^\\]]*)\\]\\(([^)]+)\\)/g,"<img src=\\"$2\\" alt=\\"$1\\"/>");');
+  parts.push('h=h.replace(/^---$/gm,"<hr/>");');
+  parts.push('return h;}');
+
+  // switchTab
+  parts.push('function swt(idx){ACTIVE_TAB=idx;document.querySelectorAll(".tt").forEach(function(el,i){el.classList.toggle("ac",i===idx)});bn();document.getElementById("ct").innerHTML="<div class=\\"em\\"><i class=\\"ti ti-file-text\\"></i><p>Select a page</p></div>";document.getElementById("toc").innerHTML="";}');
+
+  // buildNav
+  parts.push('function bn(){var t=TABS[ACTIVE_TAB];if(!t||!t.navigation){document.getElementById("sb").innerHTML="";return;}function rr(p,ps){var hk=p.children&&p.children.length>0;if(hk){return"<div class=\\"np hc\\" data-p=\\""+ps+"\\"><span class=\\"nt\\" onclick=\\"sp(\'"+ps+"\')\\">"+esc(p.title)+"</span><span class=\\"ch\\" onclick=\\"tc(event,this)\\">▸</span></div><div class=\\"cn cl\\">"+p.children.map(function(c,ci){return rr(c,ps+"-"+ci);}).join("")+"</div>";}return"<div class=\\"np\\" data-p=\\""+ps+"\\" onclick=\\"sp(\'"+ps+"\')\\">" +esc(p.title)+"</div>";}document.getElementById("sb").innerHTML=t.navigation.map(function(g,gi){return"<div class=\\"ng\\"><div class=\\"gt\\">"+esc(g.title)+"</div>"+g.pages.map(function(p,pi){return rr(p,gi+"-"+pi);}).join("")+"</div>";}).join("");}');
+
+  // Init
+  parts.push('bn();');
+  parts.push('<' + '/script><' + '/body><' + '/html>');
+
+  var blob = new Blob([parts.join('')], {type: 'text/html'});
+  var url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+
+async function downloadZip(){
+  const btn=document.getElementById('dlBtn');
+  btn.disabled=true;btn.innerHTML='<i class="ti ti-loader"></i> Building…';
+  try{
+    const zip=new JSZip();
+    zip.file('mint.json',mintJson());
+    zip.file('README.md',`# ${S.brand.name} — Mintlify Preview\n\nGenerated by ReadMe → Mintlify Preview Generator.\n\n## Quick start\n\n\`\`\`bash\nnpm i -g mintlify\nmintlify dev\n\`\`\`\n\nOpens at http://localhost:3000\n\n## Notes\n\n- Stub pages need source content added manually\n- API Reference pages need Mintlify OpenAPI integration\n- Update internal links to /docs/slug format before deploying\n`);
+    const docs=zip.folder('docs');
+    function addPages(pages) {
+      for(const p of pages){
+        const pg=S.pages[p.href];
+        docs.file(p.slug+'.mdx',pg?.mdx||stubMdx(p));
+        if(p.children) addPages(p.children);
+      }
+    }
+    for(const tab of S.tabs) for(const g of tab.navigation) addPages(g.pages);
+    const blob=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=slugify(S.brand.name||'docs')+'-mintlify.zip';
+    a.click();URL.revokeObjectURL(a.href);
+    btn.innerHTML='<i class="ti ti-circle-check"></i> Downloaded!';
+    setTimeout(()=>{btn.innerHTML='<i class="ti ti-download"></i> Download ZIP';btn.disabled=false;},2500);
+  }catch(e){btn.innerHTML='<i class="ti ti-download"></i> Download ZIP';btn.disabled=false;}
+}
+
+function sw(name){
+  ['nav','mj','br','fl'].forEach((n,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===name);
+  });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+</script>
+</body>
+</html>

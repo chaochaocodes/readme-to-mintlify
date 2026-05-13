@@ -1,0 +1,7 @@
+name = "readme-to-mintlify"
+main = "src/index.js"
+compatibility_date = "2024-09-25"
+
+# Free plan — no account_id needed for `wrangler dev`
+# Add your account_id here after running `wrangler login`:
+# account_id = "your-account-id-here"
